@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  db:
+    image: ankane/pgvector:latest
+    container_name: nl2sql_postgres
+    environment:
+      POSTGRES_USER: nl2sql_user
+      POSTGRES_PASSWORD: nl2sql_password
+      POSTGRES_DB: nl2sql_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
