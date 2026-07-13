@@ -68,7 +68,7 @@ def test_create_and_list_chats(db: Session, auth_token: str):
     assert schema_state.tables_json == []
 
 # Mock the orchestrator LLM call for testing
-async def mock_process_user_intent(user_input, current_schema):
+async def mock_process_user_intent(user_input, current_schema, **kwargs):
     return {
         "intent": "schema_design",
         "explanation": "I created a users table.",

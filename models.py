@@ -47,6 +47,8 @@ class Chat(Base):
     messages = relationship("Message", back_populates="chat", cascade="all, delete-orphan")
     schema_state = relationship("SchemaState", back_populates="chat", uselist=False, cascade="all, delete-orphan")
     artifacts = relationship("GeneratedArtifact", back_populates="chat", cascade="all, delete-orphan")
+    connection = relationship("Connection", back_populates="chat", uselist=False, cascade="all, delete-orphan")
+    embeddings = relationship("SchemaEmbedding", back_populates="chat", cascade="all, delete-orphan")
 
 class Message(Base):
     __tablename__ = "messages"
@@ -81,3 +83,31 @@ class GeneratedArtifact(Base):
     dialect = Column(String(50), nullable=False)
     
     chat = relationship("Chat", back_populates="artifacts")
+
+class ConnectionSourceType(str, enum.Enum):
+    UPLOAD_DDL = "upload_ddl"
+    LIVE_READONLY = "live_readonly"
+
+class Connection(Base):
+    __tablename__ = "connections"
+
+    id = Column(Integer, primary_key=True, index=True)
+    chat_id = Column(Integer, ForeignKey("chats.id"), nullable=False, unique=True)
+    source_type = Column(Enum(ConnectionSourceType), nullable=False)
+    encrypted_credentials = Column(String(1024), nullable=True) # DB URI
+    raw_ddl = Column(Text, nullable=True)
+    introspected_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    chat = relationship("Chat", back_populates="connection")
+
+class SchemaEmbedding(Base):
+    __tablename__ = "schema_embeddings"
+
+    id = Column(Integer, primary_key=True, index=True)
+    chat_id = Column(Integer, ForeignKey("chats.id"), nullable=False)
+    source = Column(String(50), nullable=False) # 'table' or 'column'
+    ref_id = Column(String(255), nullable=False) # e.g. 'users', 'users.id'
+    embedding_vector = Column(Vector(768)) # 768 dimensions for Gemini text-embedding-004
+    text_content = Column(Text, nullable=False)
+
+    chat = relationship("Chat", back_populates="embeddings")

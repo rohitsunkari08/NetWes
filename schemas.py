@@ -1,7 +1,7 @@
 from pydantic import BaseModel, EmailStr
 from typing import List, Optional, Dict, Any
 from datetime import datetime
-from models import ChatMode, ChatStatus, MessageRole
+from models import ChatMode, ChatStatus, MessageRole, ConnectionSourceType
 
 class Token(BaseModel):
     access_token: str
@@ -56,3 +56,16 @@ class SchemaStateResponse(BaseModel):
 
 class GoogleAuthRequest(BaseModel):
     token: str # ID token from Google Sign-In
+
+class ConnectionCreate(BaseModel):
+    source_type: ConnectionSourceType
+    raw_ddl: Optional[str] = None
+    encrypted_credentials: Optional[str] = None # Plain DB URI for MVP
+
+class ConnectionResponse(BaseModel):
+    id: int
+    chat_id: int
+    source_type: ConnectionSourceType
+    introspected_at: Optional[datetime] = None
+    class Config:
+        from_attributes = True
